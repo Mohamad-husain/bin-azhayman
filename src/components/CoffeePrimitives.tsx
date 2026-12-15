@@ -577,10 +577,9 @@ export function SettingsSheet({ onDone }: { onDone: () => void }) {
       />
       <div className="coffee-panel" style={{ padding: '12px 13px', display: 'flex', flexDirection: 'column', gap: 9 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <strong style={{ color: COLORS.DEEP, fontSize: 16 }}>{t('لغة التطبيق')}</strong>
-          <span style={{ color: COLORS.MUTED, fontSize: 12.5 }}>{t('اختر لغة جميع الصفحات')}</span>
+          <strong style={{ color: COLORS.DEEP, fontSize: 16 }}>{t('اللغة')}</strong>
         </div>
-        <div role="group" aria-label={t('لغة التطبيق')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 7 }}>
+        <div role="group" aria-label={t('اللغة')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 7 }}>
           {ADVENTURE_LANGUAGES.map((language) => (
             <CoffeeButton
               key={language}

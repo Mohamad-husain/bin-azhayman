@@ -190,8 +190,7 @@ Object.assign(GA, {
 });
 
 Object.assign(EN, {
-  'لغة التطبيق': 'App language',
-  'اختر لغة جميع الصفحات': 'Choose a language for every page',
+  'اللغة': 'Language',
   'المرحلة': 'Stage',
   'اختيار المنتج': 'Choose a coffee',
   'التحميص': 'Roasting',
@@ -212,8 +211,7 @@ Object.assign(EN, {
   'القوية والغنية بالنكهات': 'Bold and full of flavour',
 });
 Object.assign(GA, {
-  'لغة التطبيق': 'Teanga na haipe',
-  'اختر لغة جميع الصفحات': 'Roghnaigh teanga do gach leathanach',
+  'اللغة': 'Teanga',
   'المرحلة': 'Céim',
   'اختيار المنتج': 'Roghnaigh caife',
   'التحميص': 'Róstadh',
