@@ -3,8 +3,9 @@ import { soundscape } from './audio/coffeeAudio';
 import { CoffeeJourney } from './screens/CoffeeJourney';
 import { CoffeeQuiz } from './screens/CoffeeQuiz';
 import { MainMenu } from './screens/MainMenu';
+import { PalestineToIreland } from './screens/PalestineToIreland';
 
-type RouteName = 'menu' | 'journey' | 'quiz';
+type RouteName = 'menu' | 'journey' | 'quiz' | 'adventure';
 
 export function App() {
   const [route, setRoute] = useState<RouteName>('menu');
@@ -80,10 +81,24 @@ export function App() {
     );
   }
 
+  if (route === 'adventure') {
+    return (
+      <PalestineToIreland
+        key={`adventure-${sessionId}`}
+        onGoHome={() => navigate('menu')}
+        onReplay={() => navigate('adventure')}
+        toast={toast}
+        isRouting={isRouting}
+        routingProgress={routingProgress}
+      />
+    );
+  }
+
   return (
     <MainMenu
       onStartJourney={() => navigate('journey')}
       onStartQuiz={() => navigate('quiz')}
+      onStartAdventure={() => navigate('adventure')}
       toast={toast}
       isRouting={isRouting}
       routingProgress={routingProgress}

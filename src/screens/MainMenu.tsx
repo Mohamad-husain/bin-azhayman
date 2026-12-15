@@ -23,12 +23,14 @@ const INSTRUCTIONS = [
 export function MainMenu({
   onStartJourney,
   onStartQuiz,
+  onStartAdventure,
   toast,
   isRouting,
   routingProgress,
 }: {
   onStartJourney: () => void;
   onStartQuiz: () => void;
+  onStartAdventure: () => void;
   toast: string | null;
   isRouting: boolean;
   routingProgress: number;
@@ -197,6 +199,36 @@ export function MainMenu({
         >
           <IconSparkles size={19} color={COLORS.RED} />
         </div>
+      </CoffeeButton>
+
+      <CoffeeButton
+        onClick={onStartAdventure}
+        className="anim-reveal"
+        style={{
+          minHeight: '76px',
+          padding: '12px 16px',
+          justifyContent: 'space-between',
+          background: 'linear-gradient(120deg, #f4ead8 0%, #e6d1b2 100%)',
+          borderColor: 'rgba(91, 56, 35, .22)',
+          animationDelay: '0.19s',
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '3px' }}>
+          <span style={{ fontSize: 'clamp(18.5px, 4.6vw, 21px)', color: COLORS.DEEP, lineHeight: 1.15 }}>
+            مغامرة القهوة إلى أيرلندا
+          </span>
+          <span style={{ fontSize: '13px', fontWeight: 500, color: '#4D392C' }}>
+            احمل حكاية فلسطين عبر البحر واجتز التحديات
+          </span>
+        </div>
+        <span aria-hidden="true" style={{ width: 46, height: 46, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 16, background: 'linear-gradient(145deg, #315b50, #1e4039)', boxShadow: '0 5px 12px rgba(31,65,56,.22)', border: '1px solid rgba(255,255,255,.45)' }}>
+          <svg width="29" height="29" viewBox="0 0 32 32" fill="none">
+            <path d="M5 19h21l-3.1 5.4a2 2 0 0 1-1.7 1H10a2 2 0 0 1-1.7-1L5 19Z" fill="#E9C991" />
+            <path d="M13 7.5c-2 2 .9 2.7-1 4.7M19 6.5c-2 2 .9 2.7-1 4.7" stroke="#F7E8C8" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M3.5 28c2.2-1.5 4.2-1.5 6.4 0 2.2-1.5 4.2-1.5 6.4 0 2.2-1.5 4.2-1.5 6.4 0 2.2-1.5 4.2-1.5 6.4 0" stroke="#DCE8D8" strokeWidth="1.7" strokeLinecap="round" />
+            <path d="M5 17.5h22" stroke="#F7E8C8" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </span>
       </CoffeeButton>
 
       <div
