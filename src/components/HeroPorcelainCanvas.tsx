@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../state/LanguageContext';
 
 const VERTEX_SHADER = `
   attribute vec2 a_pos;
@@ -33,6 +34,7 @@ const FRAGMENT_SHADER = `
 `;
 
 export function HeroPorcelainCanvas() {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [fallback, setFallback] = useState(false);
 
@@ -164,7 +166,7 @@ export function HeroPorcelainCanvas() {
     return (
       <img
         src="./assets/coffee-hero.png"
-        alt="فنجان قهوة بن ازحيمان"
+        alt={t('فنجان قهوة بن ازحيمان')}
         style={{
           width: '100%',
           height: '100%',

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { BURN_POINT, COLORS, clamp } from '../state/gameLogic';
+import { useLanguage } from '../state/LanguageContext';
 
 export function RoastSpectrumGauge({
   roastLevel,
@@ -8,6 +9,7 @@ export function RoastSpectrumGauge({
   roastLevel: number;
   targetRoast: number;
 }) {
+  const { t } = useLanguage();
   const pct = clamp(roastLevel * 100, 0, 100);
   const targetPct = clamp(targetRoast * 100, 0, 100);
   const burnPct = BURN_POINT * 100;
@@ -33,7 +35,7 @@ export function RoastSpectrumGauge({
       >
         {/* Target sweet-spot indicator */}
         <div
-          title="الدرجة المثالية"
+          title={t('الدرجة المثالية')}
           style={{
             position: 'absolute',
             top: '-3px',
@@ -88,11 +90,11 @@ export function RoastSpectrumGauge({
           color: COLORS.MUTED,
         }}
       >
-        <span>أخضر</span>
-        <span>فاتح</span>
-        <span>متوسط</span>
-        <span>غامق</span>
-        <span style={{ color: COLORS.ALERT }}>احتراق</span>
+        <span>{t('أخضر')}</span>
+        <span>{t('فاتح')}</span>
+        <span>{t('متوسط')}</span>
+        <span>{t('غامق')}</span>
+        <span style={{ color: COLORS.ALERT }}>{t('احتراق')}</span>
       </div>
     </div>
   );

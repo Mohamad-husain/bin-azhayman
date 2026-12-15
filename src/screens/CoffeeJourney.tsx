@@ -30,6 +30,7 @@ import {
   toArabicNumbers,
 } from '../state/gameLogic';
 import { ResultScreen } from './ResultScreen';
+import { useLanguage } from '../state/LanguageContext';
 
 const STAGES = ['اختيار المنتج', 'التحميص', 'الطحن', 'التحضير'] as const;
 
@@ -62,6 +63,9 @@ export function CoffeeJourney({
   isRouting: boolean;
   routingProgress: number;
 }) {
+  const { language, direction, t } = useLanguage();
+  const number = (value: string | number) => language === 'ar' ? toArabicNumbers(value) : String(value);
+  const renderStage = (index: number, productName?: string) => `${t('المرحلة')} ${number(index + 1)} ${t('من')} ${number(4)}${productName ? ` · ${t(productName)}` : ''}`;
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const [stage, setStage] = useState(0);
@@ -344,12 +348,12 @@ export function CoffeeJourney({
   };
 
   const roastLabel = (() => {
-    if (isBurnt) return 'محروق';
-    if (roastLevel >= 0.72) return 'غامق';
-    if (roastLevel >= 0.6) return 'متوسط مائل للغامق';
-    if (roastLevel >= 0.4) return 'متوسط';
-    if (roastLevel >= 0.19) return 'فاتح';
-    return 'حبوب خضراء';
+    if (isBurnt) return t('محروق');
+    if (roastLevel >= 0.72) return t('غامق');
+    if (roastLevel >= 0.6) return t('متوسط مائل للغامق');
+    if (roastLevel >= 0.4) return t('متوسط');
+    if (roastLevel >= 0.19) return t('فاتح');
+    return t('حبوب خضراء');
   })();
 
   const selectedItem = selectedProduct ? PRODUCTS[selectedProduct] : null;
@@ -384,12 +388,12 @@ export function CoffeeJourney({
                 whiteSpace: 'nowrap',
               }}
             >
-              <span>النقاط</span>
+              <span>{t('النقاط')}</span>
               <span dir="ltr" style={{ whiteSpace: 'nowrap', color: COLORS.RED }}>
                 <AnimatedNumber
                   target={liveScore}
                   duration={300}
-                  format={(v) => `${toArabicNumbers(Math.round(v))} / ١٠٠`}
+                  format={(v) => `${number(Math.round(v))} / ${number(100)}`}
                 />
               </span>
             </div>
@@ -411,14 +415,14 @@ export function CoffeeJourney({
                   boxShadow: '0 4px 10px rgba(181, 31, 59, 0.3)',
                 }}
               >
-                +{toArabicNumbers(scoreDelta.val)}
+                +{number(scoreDelta.val)}
               </span>
             )}
           </div>
 
           <CoffeeButton
             onClick={() => soundscape.setMuted(!soundPrefs.muted)}
-            aria-label={soundPrefs.muted ? 'الصوت مكتوم' : 'الصوت مفعّل'}
+            aria-label={t(soundPrefs.muted ? 'الصوت مكتوم' : 'الصوت مفعّل')}
             style={{
               minHeight: '36px',
               padding: '5px 10px',
@@ -433,7 +437,7 @@ export function CoffeeJourney({
             ) : (
               <IconVolumeOn size={14} color={COLORS.RED} />
             )}
-            <span>{soundPrefs.muted ? 'الصوت مكتوم' : 'الصوت مفعّل'}</span>
+            <span>{t(soundPrefs.muted ? 'الصوت مكتوم' : 'الصوت مفعّل')}</span>
           </CoffeeButton>
 
           <CoffeeButton
@@ -448,7 +452,7 @@ export function CoffeeJourney({
             }}
           >
             <IconPause size={14} color={COLORS.RED} />
-            <span>إيقاف مؤقت</span>
+            <span>{t('إيقاف مؤقت')}</span>
           </CoffeeButton>
         </div>
 
@@ -464,9 +468,9 @@ export function CoffeeJourney({
                 className={`coffee-step-item ${active ? 'is-active' : ''} ${completed ? 'is-done' : ''}`}
               >
                 <div className="coffee-step-dot">
-                  {completed ? <IconCheck size={14} /> : toArabicNumbers(index + 1)}
+                  {completed ? <IconCheck size={14} /> : number(index + 1)}
                 </div>
-                <span className="coffee-step-label">{label}</span>
+                <span className="coffee-step-label">{t(label)}</span>
               </div>
             );
           })}
@@ -476,7 +480,8 @@ export function CoffeeJourney({
 
   return (
     <ScreenShell
-      title="اصنع قهوتك"
+      title={t('اصنع قهوتك')}
+      direction={direction}
       onHome={handleRequestHome}
       toast={toast}
       isRouting={isRouting}
@@ -496,13 +501,13 @@ export function CoffeeJourney({
                 marginBottom: '6px',
               }}
             >
-              المرحلة ١ من ٤
+              {renderStage(0)}
             </span>
             <h2 style={{ margin: '0 0 2px', fontSize: 'clamp(25px, 6.6vw, 31px)', fontWeight: 700 }}>
-              اختر البن
+              {t('اختر البن')}
             </h2>
             <p style={{ margin: 0, fontSize: '15px', color: COLORS.MUTED }}>
-              اسحب القهوة إلى صينية التحضير، أو اضغط على بطاقتها.
+              {t('اسحب القهوة إلى صينية التحضير، أو اضغط على بطاقتها.')}
             </p>
           </div>
 
@@ -533,7 +538,7 @@ export function CoffeeJourney({
           {selectedItem && (
             <InfoPopupCard
               title={selectedItem.name}
-              body={`${selectedItem.origin}. ${selectedItem.notes}. المكوّنات: ${selectedItem.ingredients}.`}
+              body={`${t(selectedItem.origin)}. ${t(selectedItem.notes)}. ${t('المكوّنات')}: ${t(selectedItem.ingredients)}.`}
             />
           )}
 
@@ -543,7 +548,7 @@ export function CoffeeJourney({
             onClick={advanceStage}
             style={{ minHeight: '54px' }}
           >
-            إلى التحميص
+            {t('إلى التحميص')}
           </CoffeeButton>
         </div>
       )}
@@ -560,13 +565,13 @@ export function CoffeeJourney({
                 marginBottom: '6px',
               }}
             >
-              المرحلة ٢ من ٤ · {selectedItem.name}
+              {renderStage(1, selectedItem.name)}
             </span>
             <h2 style={{ margin: '0 0 2px', fontSize: 'clamp(25px, 6.6vw, 31px)', fontWeight: 700 }}>
-              حمّص الحبوب
+              {t('حمّص الحبوب')}
             </h2>
             <p style={{ margin: 0, fontSize: '15px', color: COLORS.MUTED }}>
-              اضبط الحرارة والوقت. راقب لون الحبوب حتى تصل للتحميص المطلوب.
+              {t('اضبط الحرارة والوقت. راقب لون الحبوب حتى تصل للتحميص المطلوب.')}
             </p>
           </div>
 
@@ -618,8 +623,8 @@ export function CoffeeJourney({
           </div>
 
           <CoffeeSlider
-            title="الحرارة"
-            unit="°م"
+            title={t('الحرارة')}
+            unit={language === 'ar' ? '°م' : '°C'}
             min={155}
             max={250}
             step={5}
@@ -627,8 +632,8 @@ export function CoffeeJourney({
             onChange={setTemperature}
           />
           <CoffeeSlider
-            title="الوقت"
-            unit="دقائق"
+            title={t('الوقت')}
+            unit={t('دقائق')}
             min={2}
             max={16}
             step={1}
@@ -637,8 +642,8 @@ export function CoffeeJourney({
           />
 
           <InfoPopupCard
-            title={isBurnt ? 'تحذير: التحميص الزائد يحرق الحبة ويفقدها نكهتها!' : 'أثر التحميص'}
-            body={`الفاتح يُبرز الحموضة، والغامق يعطي نكهة أجرأ. الخلطة المتوارثة تتوازن عند التحميص المتوسط. الدرجة الأنسب لهذا البن: ${selectedItem.phase}.`}
+            title={t(isBurnt ? 'تحذير: التحميص الزائد يحرق الحبة ويفقدها نكهتها!' : 'أثر التحميص')}
+            body={`${t('الفاتح يُبرز الحموضة، والغامق يعطي نكهة أجرأ.')}${t(' الخلطة المتوارثة تتوازن عند التحميص المتوسط.')}${t(' الدرجة الأنسب لهذا البن:')} ${t(selectedItem.phase)}.`}
             warn={isBurnt}
           />
 
@@ -648,7 +653,7 @@ export function CoffeeJourney({
             onClick={advanceStage}
             style={{ minHeight: '54px' }}
           >
-            إلى الطحن
+            {t('إلى الطحن')}
           </CoffeeButton>
         </div>
       )}
@@ -665,13 +670,13 @@ export function CoffeeJourney({
                 marginBottom: '6px',
               }}
             >
-              المرحلة ٣ من ٤ · {selectedItem.name}
+              {renderStage(2, selectedItem.name)}
             </span>
             <h2 style={{ margin: '0 0 2px', fontSize: 'clamp(25px, 6.6vw, 31px)', fontWeight: 700 }}>
-              اطحن البن
+              {t('اطحن البن')}
             </h2>
             <p style={{ margin: 0, fontSize: '15px', color: COLORS.MUTED }}>
-              اختر درجة الطحن، ثم اضغط مطوّلاً زر الطحن حتى تكتمل الحلقة.
+              {t('اختر درجة الطحن، ثم اضغط مطوّلاً زر الطحن حتى تكتمل الحلقة.')}
             </p>
           </div>
 
@@ -707,8 +712,8 @@ export function CoffeeJourney({
                 {ground >= 1 && <IconCheck size={15} color="#FFFFFF" />}
                 <span>
                   {ground >= 1
-                    ? 'اكتمل الطحن'
-                    : `الطحن ${toArabicNumbers(Math.round(ground * 100))}٪`}
+                    ? t('اكتمل الطحن')
+                    : `${t('الطحن')} ${number(Math.round(ground * 100))}${language === 'ar' ? '٪' : '%'}`}
                 </span>
               </span>
             </div>
@@ -757,7 +762,7 @@ export function CoffeeJourney({
                       />
                     ))}
                   </span>
-                  <span>{label}</span>
+                  <span>{t(label)}</span>
                 </CoffeeButton>
               );
             })}
@@ -804,16 +809,16 @@ export function CoffeeJourney({
               />
             )}
             <span style={{ position: 'relative', zIndex: 1 }}>
-              {ground >= 1 ? 'تم الطحن بنجاح' : 'اضغط مطوّلاً للطحن'}
+              {t(ground >= 1 ? 'تم الطحن بنجاح' : 'اضغط مطوّلاً للطحن')}
             </span>
           </CoffeeButton>
 
           <InfoPopupCard
-            title={grindFineness === selectedItem.grind ? 'طحن مناسب للبن' : 'جرّب درجة أنسب'}
+            title={t(grindFineness === selectedItem.grind ? 'طحن مناسب للبن' : 'جرّب درجة أنسب')}
             body={
               grindFineness === selectedItem.grind
                 ? GRIND_TIPS[grindFineness]
-                : `${GRIND_TIPS[grindFineness]} لهذا البن جرّب الطحن ${GRINDS[selectedItem.grind]}.`
+                : `${t(GRIND_TIPS[grindFineness])} ${t('لهذا البن جرّب الطحن')} ${t(GRINDS[selectedItem.grind])}.`
             }
             warn={grindFineness !== selectedItem.grind}
           />
@@ -824,7 +829,7 @@ export function CoffeeJourney({
             onClick={advanceStage}
             style={{ minHeight: '54px' }}
           >
-            إلى التحضير
+            {t('إلى التحضير')}
           </CoffeeButton>
         </div>
       )}
@@ -841,13 +846,13 @@ export function CoffeeJourney({
                 marginBottom: '6px',
               }}
             >
-              المرحلة ٤ من ٤ · {selectedItem.name}
+              {renderStage(3, selectedItem.name)}
             </span>
             <h2 style={{ margin: '0 0 2px', fontSize: 'clamp(25px, 6.6vw, 31px)', fontWeight: 700 }}>
-              حضّر فنجانك
+              {t('حضّر فنجانك')}
             </h2>
             <p style={{ margin: 0, fontSize: '15px', color: COLORS.MUTED }}>
-              اختر الأداة. استمر بالصب ثم اترك الزر داخل المنطقة الحمراء.
+              {t('اختر الأداة. استمر بالصب ثم اترك الزر داخل المنطقة الحمراء.')}
             </p>
           </div>
 
@@ -898,7 +903,7 @@ export function CoffeeJourney({
                     boxShadow: active ? `0 0 0 1px ${COLORS.RED}` : undefined,
                   }}
                 >
-                  {label}
+                  {t(label)}
                 </CoffeeButton>
               );
             })}
@@ -924,12 +929,12 @@ export function CoffeeJourney({
               {pourDone && pourClose && <IconSparkles size={16} color={COLORS.RED} />}
               <span>
                 {brewNoticeShort
-                  ? 'استمر بالضغط لبدء الصبّ'
+                  ? t('استمر بالضغط لبدء الصبّ')
                   : pourDone
-                    ? `${toArabicNumbers(brewSeconds.toFixed(1))} ث  ·  ${
-                        pourClose ? 'توقيت مثالي' : 'يمكنك إعادة الصبّ'
+                    ? `${number(brewSeconds.toFixed(1))} ${t('ث')}  ·  ${
+                        t(pourClose ? 'توقيت مثالي' : 'يمكنك إعادة الصبّ')
                       }`
-                    : `${toArabicNumbers(brewSeconds.toFixed(1))} ث  ·  اترك الزر عند المنطقة الحمراء`}
+                    : `${number(brewSeconds.toFixed(1))} ${t('ث')}  ·  ${t('اترك الزر عند المنطقة الحمراء')}`}
               </span>
             </div>
           </div>
@@ -960,7 +965,7 @@ export function CoffeeJourney({
               }
             }}
           >
-            {pourDone ? 'اضغط مطوّلاً لإعادة الصبّ' : 'اضغط مطوّلاً للصبّ'}
+            {t(pourDone ? 'اضغط مطوّلاً لإعادة الصبّ' : 'اضغط مطوّلاً للصبّ')}
           </CoffeeButton>
 
           {pourDone && brewTool === 2 && (
@@ -985,20 +990,20 @@ export function CoffeeJourney({
               )}
               <span style={{ position: 'relative', zIndex: 1 }}>
                 {milkAdded
-                  ? 'تمت إضافة الحليب'
+                  ? t('تمت إضافة الحليب')
                   : isMilkPouring
-                    ? 'جارٍ سكب الحليب...'
-                    : 'أضف الحليب'}
+                    ? t('جارٍ سكب الحليب...')
+                    : t('أضف الحليب')}
               </span>
             </CoffeeButton>
           )}
 
           <InfoPopupCard
-            title="نسبة التحضير والتقديم"
+            title={t('نسبة التحضير والتقديم')}
             body={
               brewTool === selectedItem.tool
-                ? `${RATIOS[brewTool]}. قدّمها ${PAIRINGS[brewTool]}`
-                : `${RATIOS[brewTool]}. قدّمها ${PAIRINGS[brewTool]} الأداة الأنسب للبن المختار: ${TOOLS[selectedItem.tool]}.`
+                ? `${t(RATIOS[brewTool])}. ${t('قدّمها')} ${t(PAIRINGS[brewTool])}`
+                : `${t(RATIOS[brewTool])}. ${t('قدّمها')} ${t(PAIRINGS[brewTool])}. ${t('الأداة الأنسب للبن المختار:')} ${t(TOOLS[selectedItem.tool])}.`
             }
           />
 
@@ -1008,7 +1013,7 @@ export function CoffeeJourney({
             onClick={advanceStage}
             style={{ minHeight: '54px' }}
           >
-            اعرض النتيجة
+            {t('اعرض النتيجة')}
           </CoffeeButton>
         </div>
       )}
@@ -1028,13 +1033,13 @@ export function CoffeeJourney({
       )}
 
       {overlay === 'pause' && (
-        <ModalSheet title="اللعبة متوقفة مؤقتاً" onClose={closeOverlay}>
+        <ModalSheet title={t('اللعبة متوقفة مؤقتاً')} onClose={closeOverlay}>
           <CoffeeButton primary onClick={closeOverlay} style={{ minHeight: '52px' }}>
-            متابعة اللعب
+            {t('متابعة اللعب')}
           </CoffeeButton>
-          <CoffeeButton onClick={() => setOverlay('settings')}>الإعدادات</CoffeeButton>
-          <CoffeeButton onClick={() => setOverlay('confirm-restart')}>إعادة الجولة</CoffeeButton>
-          <CoffeeButton onClick={handleRequestHome}>العودة إلى الرئيسية</CoffeeButton>
+          <CoffeeButton onClick={() => setOverlay('settings')}>{t('الإعدادات')}</CoffeeButton>
+          <CoffeeButton onClick={() => setOverlay('confirm-restart')}>{t('إعادة الجولة')}</CoffeeButton>
+          <CoffeeButton onClick={handleRequestHome}>{t('العودة إلى الرئيسية')}</CoffeeButton>
         </ModalSheet>
       )}
 
@@ -1042,34 +1047,34 @@ export function CoffeeJourney({
 
       {overlay === 'confirm-restart' && (
         <ModalSheet
-          title="إعادة الجولة؟"
-          copy="ستعود إلى مرحلة اختيار البن."
+          title={t('إعادة الجولة؟')}
+          copy={t('ستعود إلى مرحلة اختيار البن.')}
           onClose={() => setOverlay('pause')}
         >
           <CoffeeButton primary onClick={onReplay} style={{ minHeight: '52px' }}>
-            ابدأ من جديد
+            {t('ابدأ من جديد')}
           </CoffeeButton>
-          <CoffeeButton onClick={() => setOverlay('pause')}>إلغاء</CoffeeButton>
+          <CoffeeButton onClick={() => setOverlay('pause')}>{t('إلغاء')}</CoffeeButton>
         </ModalSheet>
       )}
 
       {overlay === 'confirm-home' && (
         <ModalSheet
-          title="العودة إلى الرئيسية؟"
-          copy="ستنتهي الجولة الحالية."
+          title={t('العودة إلى الرئيسية؟')}
+          copy={t('ستنتهي الجولة الحالية.')}
           onClose={closeOverlay}
         >
           <CoffeeButton primary onClick={onGoHome} style={{ minHeight: '52px' }}>
-            العودة إلى الرئيسية
+            {t('العودة إلى الرئيسية')}
           </CoffeeButton>
-          <CoffeeButton onClick={closeOverlay}>إلغاء</CoffeeButton>
+          <CoffeeButton onClick={closeOverlay}>{t('إلغاء')}</CoffeeButton>
         </ModalSheet>
       )}
 
       {overlay && typeof overlay === 'object' && overlay.kind === 'checkpoint' && (
         <ModalSheet
-          title="أحسنت!"
-          copy={`اكتملت مرحلة ${STAGES[overlay.completedIndex]}`}
+          title={t('أحسنت!')}
+          copy={`${t('اكتملت مرحلة')} ${t(STAGES[overlay.completedIndex])}`}
         >
           <div style={{ display: 'flex', justifyContent: 'center', margin: '2px 0 4px' }}>
             <div

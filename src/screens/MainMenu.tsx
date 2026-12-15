@@ -10,6 +10,7 @@ import { HeroPorcelainCanvas } from '../components/HeroPorcelainCanvas';
 import { IconBook, IconInfo, IconPlay, IconSliders, IconSparkles } from '../components/Icons';
 import { ScreenShell } from '../components/ScreenShell';
 import { COLORS, toArabicNumbers } from '../state/gameLogic';
+import { useLanguage } from '../state/LanguageContext';
 
 type MenuSheet = 'instructions' | 'settings' | 'about' | null;
 
@@ -36,9 +37,11 @@ export function MainMenu({
   routingProgress: number;
 }) {
   const [sheet, setSheet] = useState<MenuSheet>(null);
+  const { language, direction, t } = useLanguage();
+  const number = (value: number) => language === 'ar' ? toArabicNumbers(value) : String(value);
 
   return (
-    <ScreenShell toast={toast} isRouting={isRouting} routingProgress={routingProgress}>
+    <ScreenShell toast={toast} direction={direction} isRouting={isRouting} routingProgress={routingProgress}>
       <div
         style={{
           display: 'flex',
@@ -96,7 +99,7 @@ export function MainMenu({
               fontSize: 'clamp(12.5px, 3.3vw, 14px)',
             }}
           >
-            أهلاً بك في عالم بن ازحيمان
+            {t('أهلاً بك في عالم بن ازحيمان')}
           </span>
           <h1
             style={{
@@ -108,7 +111,7 @@ export function MainMenu({
               letterSpacing: '-0.01em',
             }}
           >
-            رحلة من حبّة إلى فنجان
+            {t('رحلة من حبّة إلى فنجان')}
           </h1>
           <div
             style={{
@@ -123,11 +126,11 @@ export function MainMenu({
               color: 'rgba(255, 230, 234, 0.9)',
             }}
           >
-            <span>٤ مراحل تفاعلية</span>
+            <span>{number(4)} {t('مراحل تفاعلية')}</span>
             <span>·</span>
-            <span>٤ خلطات أصلية</span>
+            <span>{number(4)} {t('خلطات أصلية')}</span>
             <span>·</span>
-            <span>١٠٠ نقطة</span>
+            <span>{number(100)} {t('نقطة')}</span>
           </div>
         </div>
       </section>
@@ -144,9 +147,9 @@ export function MainMenu({
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '1px' }}>
-          <span style={{ fontSize: 'clamp(21px, 5.2vw, 24px)', lineHeight: 1.15 }}>ابدأ اللعب</span>
+          <span style={{ fontSize: 'clamp(21px, 5.2vw, 24px)', lineHeight: 1.15 }}>{t('ابدأ اللعب')}</span>
           <span style={{ fontSize: '13px', fontWeight: 400, color: 'rgba(255, 255, 255, 0.9)' }}>
-            حضّر فنجانك من التحميص حتى الصبّ
+            {t('حضّر فنجانك من التحميص حتى الصبّ')}
           </span>
         </div>
         <div
@@ -178,10 +181,10 @@ export function MainMenu({
       >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '1px' }}>
           <span style={{ fontSize: 'clamp(18.5px, 4.6vw, 21px)', color: COLORS.INK, lineHeight: 1.15 }}>
-            اكتشف قهوتك
+            {t('اكتشف قهوتك')}
           </span>
           <span style={{ fontSize: '13px', fontWeight: 400, color: COLORS.MUTED }}>
-            ٥ أسئلة سريعة لاختيار خلطتك المناسبة
+            {t('٥ أسئلة سريعة لاختيار خلطتك المناسبة')}
           </span>
         </div>
         <div
@@ -215,10 +218,10 @@ export function MainMenu({
       >
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '3px' }}>
           <span style={{ fontSize: 'clamp(18.5px, 4.6vw, 21px)', color: COLORS.DEEP, lineHeight: 1.15 }}>
-            مغامرة القهوة إلى أيرلندا
+            {t('مغامرة القهوة إلى أيرلندا')}
           </span>
           <span style={{ fontSize: '13px', fontWeight: 500, color: '#4D392C' }}>
-            احمل حكاية فلسطين عبر البحر واجتز التحديات
+            {t('احمل حكاية فلسطين عبر البحر واجتز التحديات')}
           </span>
         </div>
         <span aria-hidden="true" style={{ width: 46, height: 46, display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 16, background: 'linear-gradient(145deg, #315b50, #1e4039)', boxShadow: '0 5px 12px rgba(31,65,56,.22)', border: '1px solid rgba(255,255,255,.45)' }}>
@@ -252,7 +255,7 @@ export function MainMenu({
           }}
         >
           <IconBook size={17} color={COLORS.RED} />
-          <span>طريقة اللعب</span>
+          <span>{t('طريقة اللعب')}</span>
         </CoffeeButton>
         <CoffeeButton
           onClick={() => setSheet('settings')}
@@ -266,7 +269,7 @@ export function MainMenu({
           }}
         >
           <IconSliders size={17} color={COLORS.RED} />
-          <span>الإعدادات</span>
+          <span>{t('الإعدادات')}</span>
         </CoffeeButton>
         <CoffeeButton
           onClick={() => setSheet('about')}
@@ -280,14 +283,14 @@ export function MainMenu({
           }}
         >
           <IconInfo size={17} color={COLORS.RED} />
-          <span>حول بن ازحيمان</span>
+          <span>{t('حول بن ازحيمان')}</span>
         </CoffeeButton>
       </div>
 
       {sheet === 'instructions' && (
         <ModalSheet
-          title="طريقة اللعب"
-          copy="حضّر فنجانك عبر أربع مراحل."
+          title={t('طريقة اللعب')}
+          copy={t('حضّر فنجانك عبر أربع مراحل.')}
           onClose={() => setSheet(null)}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -322,17 +325,17 @@ export function MainMenu({
                 </div>
                 <div>
                   <div style={{ fontSize: '16.5px', fontWeight: 700, color: COLORS.RED }}>
-                    {stepTitle}
+                    {t(stepTitle)}
                   </div>
                   <div style={{ fontSize: '14.5px', color: COLORS.INK, lineHeight: 1.45 }}>
-                    {stepBody}
+                    {t(stepBody)}
                   </div>
                 </div>
               </div>
             ))}
           </div>
           <CoffeeButton primary onClick={() => setSheet(null)}>
-            تم
+            {t('تم')}
           </CoffeeButton>
         </ModalSheet>
       )}
@@ -341,13 +344,13 @@ export function MainMenu({
 
       {sheet === 'about' && (
         <ModalSheet
-          title="حول بن ازحيمان"
-          copy="تقدّم لك هذه اللعبة رحلة تفاعلية للتعرّف على القهوة، من اختيار الحبوب إلى أول رشفة. وفي «اكتشف قهوتك» يمكنك معرفة أي خلطة تناسب ذوقك وطريقتك في التحضير."
+          title={t('حول بن ازحيمان')}
+          copy={t('تقدّم لك هذه اللعبة رحلة تفاعلية للتعرّف على القهوة، من اختيار الحبوب إلى أول رشفة. وفي «اكتشف قهوتك» يمكنك معرفة أي خلطة تناسب ذوقك وطريقتك في التحضير.')}
           branded
           onClose={() => setSheet(null)}
         >
           <CoffeeButton primary onClick={() => setSheet(null)}>
-            العودة
+            {t('العودة')}
           </CoffeeButton>
         </ModalSheet>
       )}

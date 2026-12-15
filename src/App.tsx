@@ -4,10 +4,19 @@ import { CoffeeJourney } from './screens/CoffeeJourney';
 import { CoffeeQuiz } from './screens/CoffeeQuiz';
 import { MainMenu } from './screens/MainMenu';
 import { PalestineToIreland } from './screens/PalestineToIreland';
+import { LanguageProvider } from './state/LanguageContext';
 
 type RouteName = 'menu' | 'journey' | 'quiz' | 'adventure';
 
 export function App() {
+  return (
+    <LanguageProvider>
+      <AppRouter />
+    </LanguageProvider>
+  );
+}
+
+function AppRouter() {
   const [route, setRoute] = useState<RouteName>('menu');
   const [sessionId, setSessionId] = useState(1);
   const [isRouting, setIsRouting] = useState(false);

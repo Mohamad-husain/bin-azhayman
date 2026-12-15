@@ -23,6 +23,7 @@ import {
   orderUrl,
   toArabicNumbers,
 } from '../state/gameLogic';
+import { useLanguage } from '../state/LanguageContext';
 
 interface JourneyResultProps {
   journey: true;
@@ -47,6 +48,8 @@ interface QuizResultProps {
 export type ResultScreenProps = JourneyResultProps | QuizResultProps;
 
 export function ResultScreen(props: ResultScreenProps) {
+  const { language, direction, t } = useLanguage();
+  const number = (value: number) => language === 'ar' ? toArabicNumbers(value) : String(value);
   const [extras, setExtras] = useState<UpsellId[]>([]);
   const [showUpsells, setShowUpsells] = useState(false);
   const [showRecipe, setShowRecipe] = useState(false);
@@ -80,8 +83,7 @@ export function ResultScreen(props: ResultScreenProps) {
       journeyBreakdown.timing
     : 0;
 
-  const rank =
-    totalScore >= 85 ? 'محترف' : totalScore >= 60 ? 'متوسط' : 'مبتدئ';
+  const rank = t(totalScore >= 85 ? 'محترف' : totalScore >= 60 ? 'متوسط' : 'مبتدئ');
 
   const productId: ProductId = isJourney
     ? journeyRecommendation(
@@ -110,23 +112,23 @@ export function ResultScreen(props: ResultScreenProps) {
   };
 
   const handleShare = async () => {
-    const summary = `نتيجتي في اختبار اكتشف قهوتك من بن ازحيمان\nأنا من محبي القهوة ${item.persona}.\nترشيحي: ${productLine(productId)}`;
+    const summary = `${t('نتيجتي في اختبار اكتشف قهوتك من بن ازحيمان')}\n${t('أنا من محبي القهوة')} ${t(item.persona)}.\n${t('ترشيحي:')} ${t(productLine(productId))}`;
     if (!navigator.clipboard) {
-      props.onNotice('تعذّر الوصول إلى حافظة المتصفح.');
+      props.onNotice(t('تعذّر الوصول إلى حافظة المتصفح.'));
       return;
     }
     try {
       await navigator.clipboard.writeText(summary);
-      props.onNotice('تم نسخ النتيجة');
+      props.onNotice(t('تم نسخ النتيجة'));
     } catch {
-      props.onNotice('تعذّر النسخ. تحقق من إذن الحافظة في المتصفح.');
+      props.onNotice(t('تعذّر النسخ. تحقق من إذن الحافظة في المتصفح.'));
     }
   };
 
   const renderUpsellCard = (id: UpsellId) => {
     const upsell = UPSELLS[id];
     const added = extras.includes(id);
-    const baseLabel = `أضف ${upsell.name}`;
+    const baseLabel = `${t('أضف')} ${t(upsell.name)}`;
     return (
       <div
         key={id}
@@ -154,7 +156,7 @@ export function ResultScreen(props: ResultScreenProps) {
           }}
         >
           {added && <IconCheck size={15} color={COLORS.RED} />}
-          <span>{added ? `تمت إضافة ${upsell.name} · إزالة` : baseLabel}</span>
+          <span>{added ? `${t('تمت إضافة')} ${t(upsell.name)} · ${t('إزالة')}` : baseLabel}</span>
         </CoffeeButton>
       </div>
     );
@@ -165,7 +167,7 @@ export function ResultScreen(props: ResultScreenProps) {
   const ringOffset = ringCircumference * (1 - (totalScore * metricFillRatio) / 100);
 
   return (
-    <div className="anim-reveal" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+    <div className="anim-reveal" dir={direction} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       {isJourney && journeyBreakdown ? (
         <>
           <section
@@ -175,7 +177,7 @@ export function ResultScreen(props: ResultScreenProps) {
             <CelebrationBurst triggerKey={burstKey} />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
               <span style={{ fontSize: 'clamp(18px, 4.6vw, 21px)', fontWeight: 700, color: COLORS.ON_RED }}>
-                النتيجة النهائية
+                {t('النتيجة النهائية')}
               </span>
               {props.milkAdded && (
                 <span
@@ -186,7 +188,7 @@ export function ResultScreen(props: ResultScreenProps) {
                     fontSize: '12.5px',
                   }}
                 >
-                  إسبريسو بالحليب
+                  {t('إسبريسو بالحليب')}
                 </span>
               )}
             </div>
@@ -251,7 +253,7 @@ export function ResultScreen(props: ResultScreenProps) {
                     <AnimatedNumber
                       target={totalScore}
                       duration={780}
-                      format={(v) => `${toArabicNumbers(Math.round(v))}٪`}
+                      format={(v) => `${number(Math.round(v))}${language === 'ar' ? '٪' : '%'}`}
                     />
                   </div>
                 </div>
@@ -301,7 +303,7 @@ export function ResultScreen(props: ResultScreenProps) {
                   }}
                 >
                   <span style={{ fontSize: '15.5px', fontWeight: 700, color: COLORS.INK }}>
-                    {label}
+                    {t(String(label))}
                   </span>
                   <span
                     dir="ltr"
@@ -312,7 +314,7 @@ export function ResultScreen(props: ResultScreenProps) {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {toArabicNumbers(`${amount}/${maximum}`)}
+                    {number(Number(amount))}/{number(Number(maximum))}
                   </span>
                 </div>
                 <CoffeeProgressBar
@@ -350,7 +352,7 @@ export function ResultScreen(props: ResultScreenProps) {
               }}
             >
               <IconSparkles size={14} color={COLORS.ON_RED} />
-              <span>القهوة المطابقة لذوقك</span>
+              <span>{t('القهوة المطابقة لذوقك')}</span>
             </span>
             <h2
               style={{
@@ -363,7 +365,7 @@ export function ResultScreen(props: ResultScreenProps) {
                 lineHeight: 1.25,
               }}
             >
-              أنت من محبي القهوة {item.persona}
+              {t('أنت من محبي القهوة')} {t(item.persona)}
             </h2>
           </section>
 
@@ -372,15 +374,15 @@ export function ResultScreen(props: ResultScreenProps) {
             style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '14px', animationDelay: '0.08s' }}
           >
             <div style={{ fontSize: '18.5px', fontWeight: 700, color: COLORS.DEEP }}>
-              لماذا اخترناها لك؟
+              {t('لماذا اخترناها لك؟')}
             </div>
             {reasons.length > 0 && (
               <div style={{ fontSize: '15.5px', lineHeight: 1.5, color: COLORS.INK }}>
-                رجّحت إجاباتك هذه القهوة، خصوصاً «{reasons.join('» و«')}».
+                {t('رجّحت إجاباتك هذه القهوة، خصوصاً')} «{reasons.map(t).join(language === 'ar' ? '» و«' : ', ')}».
               </div>
             )}
             <div style={{ fontSize: '14.5px', fontWeight: 700, color: COLORS.RED }}>
-              {item.notes} · تحميص {item.phase}
+              {t(item.notes)} · {t('تحميص')} {t(item.phase)}
             </div>
           </div>
         </>
@@ -388,21 +390,21 @@ export function ResultScreen(props: ResultScreenProps) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <div style={{ fontSize: '19.5px', fontWeight: 700, color: COLORS.INK }}>
-          قهوتك المقترحة
+          {t('قهوتك المقترحة')}
         </div>
         <div className="anim-pop" style={{ animationDelay: '0.14s' }}>
           <ProductCard productId={productId} />
         </div>
         {isJourney && (
           <div style={{ fontSize: '14px', color: COLORS.MUTED }}>
-            متوفرة الآن في فروعنا (١٢ فرعاً في فلسطين و٦ في الأردن).
+            {t('متوفرة الآن في فروعنا (١٢ فرعاً في فلسطين و٦ في الأردن).')}
           </div>
         )}
       </div>
 
       <CoffeeButton primary onClick={handleOrder} style={{ minHeight: '54px' }}>
         <IconWhatsApp size={20} color="#FFFFFF" />
-        <span>{isJourney ? 'اطلب الآن عبر واتساب' : 'اطلب المنتج'}</span>
+        <span>{t(isJourney ? 'اطلب الآن عبر واتساب' : 'اطلب المنتج')}</span>
       </CoffeeButton>
 
       {isJourney ? (
@@ -411,7 +413,7 @@ export function ResultScreen(props: ResultScreenProps) {
             aria-expanded={showUpsells}
             onClick={() => setShowUpsells((v) => !v)}
           >
-            اكتشف المزيد من المنتجات
+            {t('اكتشف المزيد من المنتجات')}
           </CoffeeButton>
           {showUpsells && (
             <div
@@ -429,7 +431,7 @@ export function ResultScreen(props: ResultScreenProps) {
             aria-expanded={showRecipe}
             onClick={() => setShowRecipe((v) => !v)}
           >
-            {showRecipe ? 'إخفاء طريقة التحضير' : 'اكتشف المزيد'}
+            {t(showRecipe ? 'إخفاء طريقة التحضير' : 'اكتشف المزيد')}
           </CoffeeButton>
           {showRecipe && (
             <div
@@ -437,7 +439,7 @@ export function ResultScreen(props: ResultScreenProps) {
               style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '14px' }}
             >
               <div style={{ fontSize: '19px', fontWeight: 700, color: COLORS.RED }}>
-                طريقة التحضير
+                {t('طريقة التحضير')}
               </div>
               {item.steps.map((step, idx) => (
                 <div
@@ -463,7 +465,7 @@ export function ResultScreen(props: ResultScreenProps) {
                     {toArabicNumbers(idx + 1)}
                   </div>
                   <div style={{ fontSize: '15px', lineHeight: 1.45, color: COLORS.INK }}>
-                    {step}
+                    {t(step)}
                   </div>
                 </div>
               ))}
@@ -483,12 +485,12 @@ export function ResultScreen(props: ResultScreenProps) {
         {!isJourney && (
           <CoffeeButton onClick={handleShare} style={{ minHeight: '48px' }}>
             <IconShare size={17} color={COLORS.RED} />
-            <span>شارك النتيجة</span>
+            <span>{t('شارك النتيجة')}</span>
           </CoffeeButton>
         )}
         <CoffeeButton onClick={props.onReplay} style={{ minHeight: '48px' }}>
           <IconRefresh size={17} color={COLORS.RED} />
-          <span>{isJourney ? 'العب من جديد' : 'أعد الاختبار'}</span>
+          <span>{t(isJourney ? 'العب من جديد' : 'أعد الاختبار')}</span>
         </CoffeeButton>
       </div>
     </div>

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { soundscape, type AudioPreferences } from '../audio/coffeeAudio';
 import { PRODUCTS, type ProductId } from '../data/coffeeCatalog';
+import { ADVENTURE_LANGUAGES, type AdventureLanguage } from '../data/adventureTranslations';
 import { COLORS, toArabicNumbers } from '../state/gameLogic';
+import { useLanguage } from '../state/LanguageContext';
 import { CoffeeArt } from './CoffeeArt';
 import { IconCheck, IconInfo } from './Icons';
 
@@ -46,10 +48,11 @@ export function IzheimanLogo({
   animate?: boolean;
   elevated?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <img
       src="./assets/izheiman-logo.png"
-      alt="بن ازحيمان"
+      alt={t('بن ازحيمان')}
       className={animate ? 'anim-logo' : undefined}
       draggable={false}
       style={{
@@ -111,6 +114,7 @@ export function CoffeeSlider({
   onChange: (val: number) => void;
   onCommit?: () => void;
 }) {
+  const { language, t, direction } = useLanguage();
   const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
   const nudge = (delta: number) => {
     soundscape.interaction();
@@ -120,6 +124,7 @@ export function CoffeeSlider({
   return (
     <div
       className="coffee-panel"
+      dir={direction}
       style={{
         padding: '12px 14px',
         display: 'flex',
@@ -128,12 +133,12 @@ export function CoffeeSlider({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-        <span style={{ fontSize: '17px', fontWeight: 700, color: COLORS.INK }}>{title}</span>
+        <span style={{ fontSize: '17px', fontWeight: 700, color: COLORS.INK }}>{t(title)}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <button
             type="button"
             className="coffee-step-adj"
-            aria-label={`إنقاص ${title}`}
+            aria-label={`${t('إنقاص')} ${t(title)}`}
             disabled={value <= min}
             onClick={() => nudge(-step)}
           >
@@ -150,12 +155,12 @@ export function CoffeeSlider({
               justifyContent: 'center',
             }}
           >
-            {toArabicNumbers(Math.round(value))} {unit}
+            {language === 'ar' ? toArabicNumbers(Math.round(value)) : Math.round(value)} {t(unit)}
           </span>
           <button
             type="button"
             className="coffee-step-adj"
-            aria-label={`زيادة ${title}`}
+            aria-label={`${t('زيادة')} ${t(title)}`}
             disabled={value >= max}
             onClick={() => nudge(step)}
           >
@@ -189,6 +194,7 @@ export function InfoPopupCard({
   body: string;
   warn?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <div
       className="coffee-panel coffee-panel-tint anim-reveal"
@@ -224,9 +230,9 @@ export function InfoPopupCard({
             color: warn ? COLORS.ALERT : COLORS.RED,
           }}
         >
-          {title}
+          {t(title)}
         </div>
-        <div style={{ fontSize: '14.5px', lineHeight: 1.5, color: COLORS.INK }}>{body}</div>
+        <div style={{ fontSize: '14.5px', lineHeight: 1.5, color: COLORS.INK }}>{t(body)}</div>
       </div>
     </div>
   );
@@ -245,6 +251,7 @@ export function ProductCard({
   selected?: boolean;
   onChoose?: (id: ProductId) => void;
 }) {
+  const { t } = useLanguage();
   const item = PRODUCTS[productId];
   const content = (
     <div
@@ -288,16 +295,16 @@ export function ProductCard({
             lineHeight: 1.25,
           }}
         >
-          {item.name}
+          {t(item.name)}
         </div>
         {compact && (
           <div style={{ fontSize: '12.5px', fontWeight: 400, color: COLORS.MUTED, lineHeight: 1.35 }}>
-            {item.notes}
+            {t(item.notes)}
           </div>
         )}
         {!compact && (
           <div style={{ fontSize: '14px', fontWeight: 700, color: COLORS.RED, marginTop: '2px' }}>
-            {item.notes}
+            {t(item.notes)}
           </div>
         )}
       </div>
@@ -381,6 +388,7 @@ export function PreparationTray({
   scatterKey: number;
   onDropProduct: (id: ProductId) => void;
 }) {
+  const { t } = useLanguage();
   const [dragOver, setDragOver] = useState(false);
   const [bounceKey, setBounceKey] = useState(0);
   const prevProduct = useRef(selectedProduct);
@@ -440,7 +448,7 @@ export function PreparationTray({
               fontSize: '12px',
             }}
           >
-            {item ? 'تم الاختيار' : 'منطقة التحضير'}
+            {item ? t('تم الاختيار') : t('منطقة التحضير')}
           </span>
           <div
             style={{
@@ -450,11 +458,11 @@ export function PreparationTray({
               lineHeight: 1.25,
             }}
           >
-            {item ? item.name : 'صينية التحضير'}
+            {item ? t(item.name) : t('صينية التحضير')}
           </div>
           {!item && (
             <div style={{ fontSize: '13px', color: 'rgba(255, 230, 234, 0.85)', lineHeight: 1.35 }}>
-              اسحب العبوة إلى هنا أو اضغط عليها
+              {t('اسحب العبوة إلى هنا أو اضغط عليها')}
             </div>
           )}
         </div>
@@ -476,6 +484,7 @@ export function ModalSheet({
   onClose?: () => void;
   children: React.ReactNode;
 }) {
+  const { direction, t } = useLanguage();
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onClose) {
@@ -491,14 +500,14 @@ export function ModalSheet({
       className="coffee-sheet-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-label={t(title)}
       onClick={(e) => {
         if (e.target === e.currentTarget && onClose) {
           onClose();
         }
       }}
     >
-      <div className="coffee-sheet-card anim-reveal">
+      <div className="coffee-sheet-card anim-reveal" dir={direction}>
         {branded && (
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
             <IzheimanLogo width={96} elevated />
@@ -511,10 +520,10 @@ export function ModalSheet({
             fontWeight: 700,
             color: COLORS.DEEP,
             lineHeight: 1.25,
-            textAlign: branded ? 'center' : 'right',
+            textAlign: branded ? 'center' : direction === 'rtl' ? 'right' : 'left',
           }}
         >
-          {title}
+          {t(title)}
         </h2>
         {copy && (
           <p
@@ -523,10 +532,10 @@ export function ModalSheet({
               fontSize: '15.5px',
               lineHeight: 1.6,
               color: COLORS.MUTED,
-              textAlign: branded ? 'center' : 'right',
+              textAlign: branded ? 'center' : direction === 'rtl' ? 'right' : 'left',
             }}
           >
-            {copy}
+          {t(copy)}
           </p>
         )}
         {children}
@@ -537,33 +546,66 @@ export function ModalSheet({
 
 export function SettingsSheet({ onDone }: { onDone: () => void }) {
   const [prefs, setPrefs] = useState<AudioPreferences>(() => soundscape.getPreferences());
+  const { language: adventureLanguage, setLanguage, t } = useLanguage();
 
   useEffect(() => soundscape.subscribe(setPrefs), []);
 
+  const languageLabels: Record<AdventureLanguage, string> = {
+    ar: t('العربية'),
+    en: t('الإنجليزية'),
+    ga: t('الأيرلندية'),
+  };
+
   return (
-    <ModalSheet title="الإعدادات" onClose={onDone}>
+    <ModalSheet title={t('الإعدادات')} onClose={onDone}>
       <CoffeeSlider
-        title="الموسيقى"
-        unit="٪"
+        title={t('الموسيقى')}
+        unit={adventureLanguage === 'ar' ? '٪' : '%'}
         min={0}
         max={100}
         value={Math.round(prefs.musicVolume * 100)}
         onChange={(val) => soundscape.updateAudio(val / 100, prefs.effectsVolume, prefs.muted)}
       />
       <CoffeeSlider
-        title="المؤثرات الصوتية"
-        unit="٪"
+        title={t('المؤثرات الصوتية')}
+        unit={adventureLanguage === 'ar' ? '٪' : '%'}
         min={0}
         max={100}
         value={Math.round(prefs.effectsVolume * 100)}
         onChange={(val) => soundscape.updateAudio(prefs.musicVolume, val / 100, prefs.muted)}
         onCommit={() => soundscape.interaction()}
       />
+      <div className="coffee-panel" style={{ padding: '12px 13px', display: 'flex', flexDirection: 'column', gap: 9 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <strong style={{ color: COLORS.DEEP, fontSize: 16 }}>{t('لغة التطبيق')}</strong>
+          <span style={{ color: COLORS.MUTED, fontSize: 12.5 }}>{t('اختر لغة جميع الصفحات')}</span>
+        </div>
+        <div role="group" aria-label={t('لغة التطبيق')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 7 }}>
+          {ADVENTURE_LANGUAGES.map((language) => (
+            <CoffeeButton
+              key={language}
+              aria-pressed={adventureLanguage === language}
+              onClick={() => setLanguage(language)}
+              style={{
+                minHeight: 40,
+                padding: '7px 5px',
+                borderRadius: 12,
+                fontSize: 13.5,
+                borderColor: adventureLanguage === language ? COLORS.RED : undefined,
+                background: adventureLanguage === language ? '#efe4d4' : undefined,
+                color: adventureLanguage === language ? COLORS.DEEP : COLORS.INK,
+              }}
+            >
+              {languageLabels[language]}
+            </CoffeeButton>
+          ))}
+        </div>
+      </div>
       <CoffeeButton onClick={() => soundscape.setMuted(!prefs.muted)}>
-        {prefs.muted ? 'تشغيل الصوت' : 'كتم الصوت'}
+        {prefs.muted ? t('تشغيل الصوت') : t('كتم الصوت')}
       </CoffeeButton>
       <CoffeeButton primary onClick={onDone}>
-        تم
+        {t('تم')}
       </CoffeeButton>
     </ModalSheet>
   );
@@ -604,10 +646,11 @@ export function AnimatedNumber({
 }
 
 export function ToastBanner({ message }: { message: string | null }) {
+  const { t, direction } = useLanguage();
   if (!message) return null;
   return (
-    <div className="coffee-toast" role="status" aria-live="polite">
-      {message}
+    <div className="coffee-toast" dir={direction} role="status" aria-live="polite">
+      {t(message)}
     </div>
   );
 }

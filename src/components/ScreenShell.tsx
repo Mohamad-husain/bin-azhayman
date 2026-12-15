@@ -9,9 +9,12 @@ import {
 } from './CoffeePrimitives';
 import { IconHome } from './Icons';
 import { ShaderBackground } from './ShaderBackground';
+import { useLanguage } from '../state/LanguageContext';
 
 export function ScreenShell({
   title,
+  direction,
+  homeLabel,
   onHome,
   toast,
   isRouting = false,
@@ -21,6 +24,8 @@ export function ScreenShell({
   children,
 }: {
   title?: string;
+  direction?: 'rtl' | 'ltr';
+  homeLabel?: string;
   onHome?: () => void;
   toast: string | null;
   isRouting?: boolean;
@@ -29,6 +34,8 @@ export function ScreenShell({
   headerExtra?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { direction: appDirection, t } = useLanguage();
+  const activeDirection = direction ?? appDirection;
   const internalScrollRef = useRef<HTMLDivElement | null>(null);
   const activeScrollRef = scrollRef ?? internalScrollRef;
 
@@ -47,6 +54,7 @@ export function ScreenShell({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <header
                 className="coffee-panel anim-reveal"
+                dir={activeDirection}
                 style={{
                   padding: '9px 12px',
                   display: 'flex',
@@ -65,7 +73,7 @@ export function ScreenShell({
                     lineHeight: 1.2,
                   }}
                 >
-                  {title}
+                  {t(title)}
                 </h1>
                 {onHome && (
                   <CoffeeButton
@@ -79,19 +87,19 @@ export function ScreenShell({
                     }}
                   >
                     <IconHome size={16} color={COLORS.RED} />
-                    <span>الرئيسية</span>
+                    <span>{homeLabel ?? t('الرئيسية')}</span>
                   </CoffeeButton>
                 )}
               </header>
               {headerExtra}
             </div>
           )}
-          <main className="coffee-column">{children}</main>
+          <main className="coffee-column" dir={activeDirection}>{children}</main>
         </div>
       </div>
 
       {isRouting && (
-        <ModalSheet title="لحظة من فضلك" branded>
+        <ModalSheet title={t('لحظة من فضلك')} branded>
           <CoffeeProgressBar value={routingProgress} max={1} height={8} />
         </ModalSheet>
       )}

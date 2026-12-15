@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { BREW_MAX, BREW_WINDOW, COLORS } from '../state/gameLogic';
+import { useLanguage } from '../state/LanguageContext';
 
 interface BrewMeterProps {
   seconds: number;
@@ -8,6 +9,7 @@ interface BrewMeterProps {
 }
 
 export function BrewMeter({ seconds, target, active = false }: BrewMeterProps) {
+  const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -113,7 +115,7 @@ export function BrewMeter({ seconds, target, active = false }: BrewMeterProps) {
   return (
     <canvas
       ref={canvasRef}
-      aria-label="مؤشر توقيت الصب"
+      aria-label={t('مؤشر توقيت الصب')}
       style={{ width: '100%', height: '38px', display: 'block', pointerEvents: 'none' }}
     />
   );

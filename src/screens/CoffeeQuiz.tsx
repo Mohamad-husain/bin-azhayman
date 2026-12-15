@@ -11,8 +11,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { QUESTIONS, TOOLS, quizMatch } from '../data/coffeeCatalog';
 import { COLORS, toArabicNumbers } from '../state/gameLogic';
 import { ResultScreen } from './ResultScreen';
-
-const ANSWER_LETTERS = ['أ', 'ب', 'ج', 'د'] as const;
+import { useLanguage } from '../state/LanguageContext';
 
 export function CoffeeQuiz({
   onGoHome,
@@ -29,6 +28,9 @@ export function CoffeeQuiz({
   isRouting: boolean;
   routingProgress: number;
 }) {
+  const { language, direction: appDirection, t } = useLanguage();
+  const number = (value: number) => language === 'ar' ? toArabicNumbers(value) : String(value);
+  const answerLetters = language === 'ar' ? ['أ', 'ب', 'ج', 'د'] : ['A', 'B', 'C', 'D'];
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
@@ -99,8 +101,8 @@ export function CoffeeQuiz({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span style={{ fontSize: '15.5px', fontWeight: 700, color: COLORS.RED_DARK }}>
           {finished
-            ? 'نتيجتك'
-            : `السؤال ${toArabicNumbers(index + 1)} من ${toArabicNumbers(QUESTIONS.length)}`}
+            ? t('نتيجتك')
+            : `${t('السؤال')} ${number(index + 1)} ${t('من')} ${number(QUESTIONS.length)}`}
         </span>
         {!finished && (
           <span
@@ -112,7 +114,7 @@ export function CoffeeQuiz({
               padding: '3px 10px',
             }}
           >
-            {toArabicNumbers(Math.round(((index + 1) / QUESTIONS.length) * 100))}٪
+            {number(Math.round(((index + 1) / QUESTIONS.length) * 100))}%
           </span>
         )}
       </div>
@@ -128,7 +130,8 @@ export function CoffeeQuiz({
 
   return (
     <ScreenShell
-      title="اكتشف قهوتك"
+      title={t('اكتشف قهوتك')}
+      direction={appDirection}
       onHome={handleRequestHome}
       toast={toast}
       isRouting={isRouting}
@@ -160,7 +163,7 @@ export function CoffeeQuiz({
             }}
           >
             <IconSparkles size={14} color={COLORS.ON_RED} />
-            <span>اختبار الذوق الشخصي</span>
+            <span>{t('اختبار الذوق الشخصي')}</span>
           </span>
           <h2
             style={{
@@ -171,7 +174,7 @@ export function CoffeeQuiz({
               lineHeight: 1.25,
             }}
           >
-            ما القهوة التي تشبه ذوقك؟
+            {t('ما القهوة التي تشبه ذوقك؟')}
           </h2>
           <p
             style={{
@@ -181,7 +184,7 @@ export function CoffeeQuiz({
               lineHeight: 1.5,
             }}
           >
-            أجب عن خمسة أسئلة عن النكهة والقوّة وطريقتك في التحضير.
+            {t('أجب عن خمسة أسئلة عن النكهة والقوّة وطريقتك في التحضير.')}
           </p>
           <CoffeeButton
             primary
@@ -195,7 +198,7 @@ export function CoffeeQuiz({
               boxShadow: '0 10px 24px rgba(0, 0, 0, 0.18)',
             }}
           >
-            ابدأ الاختبار
+            {t('ابدأ الاختبار')}
           </CoffeeButton>
         </section>
       )}
@@ -240,7 +243,7 @@ export function CoffeeQuiz({
                   lineHeight: 1.25,
                 }}
               >
-                {currentQuestion.title}
+                {t(currentQuestion.title)}
               </h2>
             </section>
 
@@ -280,9 +283,9 @@ export function CoffeeQuiz({
                           flexShrink: 0,
                         }}
                       >
-                        {ANSWER_LETTERS[ansIdx] ?? toArabicNumbers(ansIdx + 1)}
+                        {answerLetters[ansIdx] ?? number(ansIdx + 1)}
                       </span>
-                      <span>{answerLabel}</span>
+                      <span>{t(answerLabel)}</span>
                     </span>
                     {isSelected && <IconCheck size={16} color="#FFFFFF" />}
                   </CoffeeButton>
@@ -304,7 +307,7 @@ export function CoffeeQuiz({
                 }}
               >
                 <IconArrowRight size={16} color={COLORS.RED_DARK} />
-                <span>السؤال السابق</span>
+                <span>{t('السؤال السابق')}</span>
               </CoffeeButton>
             </div>
           )}
@@ -322,14 +325,14 @@ export function CoffeeQuiz({
 
       {confirmHome && (
         <ModalSheet
-          title="العودة إلى الرئيسية؟"
-          copy="ستنتهي الجولة الحالية."
+          title={t('العودة إلى الرئيسية؟')}
+          copy={t('ستنتهي الجولة الحالية.')}
           onClose={() => setConfirmHome(false)}
         >
           <CoffeeButton primary onClick={onGoHome} style={{ minHeight: '52px' }}>
-            العودة إلى الرئيسية
+            {t('العودة إلى الرئيسية')}
           </CoffeeButton>
-          <CoffeeButton onClick={() => setConfirmHome(false)}>إلغاء</CoffeeButton>
+          <CoffeeButton onClick={() => setConfirmHome(false)}>{t('إلغاء')}</CoffeeButton>
         </ModalSheet>
       )}
     </ScreenShell>
